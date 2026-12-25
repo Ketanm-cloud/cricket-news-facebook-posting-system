@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block body %}<h2>Connect your Facebook Page</h2>
+{% if pages %}
+<p>Copy the two values for your Page into your app's <b>Environment</b> settings on Render, then save. Render restarts the app and it's connected. Keep the token private: anyone who has it can post as your Page.</p>
+{% for p in pages %}<div class="card"><b>{{ p.name }}</b>
+<label class="pick">FB_PAGE_ID <input class="wide" readonly value="{{ p.id }}"></label>
+<label class="pick">FB_PAGE_TOKEN <textarea readonly>{{ p.access_token }}</textarea></label></div>{% endfor %}
+{% else %}
+<ol>
+<li>At <a href="https://developers.facebook.com/apps" target="_blank" rel="noopener">developers.facebook.com/apps</a>, create an app that can manage Pages. Its basic settings show the App ID and App secret.</li>
+<li>Open the <a href="https://developers.facebook.com/tools/explorer" target="_blank" rel="noopener">Graph API Explorer</a> and select your app. Add the permissions <b>pages_show_list</b>, <b>pages_read_engagement</b> and <b>pages_manage_posts</b>.</li>
+<li>Generate a token, choose your Page when asked, and copy the token.</li></ol>
+<form class="card" method="post" autocomplete="off"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>App ID <input class="wide" name="app_id" inputmode="numeric" required></label>
+<label>App secret <input class="wide" type="password" name="secret" autocomplete="off" required></label>
+<label>User access token <textarea name="token" required></textarea></label>
+<button class="go">Find my Pages</button></form>{% endif %}
+<p><a href="/">Back to drafts</a></p>{% endblock %}

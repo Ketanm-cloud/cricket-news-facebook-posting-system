@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block top %}<header><h1>Cricket Poster</h1>
+<form method="post" action="/fetch"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="go">Get latest news</button></form></header>
+{% if not connected %}<p class="note">Your Facebook Page isn't connected yet. You can collect and edit news now. <a href="/connect">Connect your Page</a> to post.</p>{% endif %}{% endblock %}
+{% block body %}
+<h2>Write your own</h2>
+<form class="card" method="post" action="/new" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+<textarea name="message" aria-label="Post text" required></textarea>
+<input class="wide" type="url" name="link" aria-label="Link" placeholder="Link (optional)">
+<label class="pick">Photo (optional) <input type="file" name="photo" accept="image/*"></label>
+<button>Add draft</button></form>
+
+<h2>Drafts ({{ drafts|length }})</h2>
+{% for p in drafts %}
+<form class="card" method="post" action="/post/{{ p.id }}" enctype="multipart/form-data"><input type="hidden" name="csrf" value="{{ csrf }}">
+<p class="meta">{{ p.source }}, <time data-ts="{{ p.news_time }}">{{ p.news_time|when }}</time>{% if p.link %} · <a href="{{ p.link }}" target="_blank" rel="noopener noreferrer">Read story</a>{% endif %}</p>
+{% if p.status == 'unknown' %}
+<p class="bad">{{ p.error or "Sending was interrupted. Check your Page: it may or may not have posted." }}</p>
+<p class="post">{{ p.message }}</p><br><button name="action" value="dismiss">Dismiss</button>
+{% else %}
+{% if p.error %}<p class="bad">{{ p.error }}</p>{% endif %}
+<textarea name="message" aria-label="Post text">{{ p.message }}</textarea>
+{% if p.photo %}<img src="/photos/{{ p.photo }}" alt="Attached photo"><label class="pick"><input type="checkbox" name="remove_photo" value="1"> Remove photo</label>{% endif %}
+<label class="pick">{{ "Change photo" if p.photo else "Add photo" }} <input type="file" name="photo" accept="image/*"></label>
+<div class="row"><button name="action" value="save">Save</button>
+<button class="go" name="action" value="publish">Post now</button>
+<input type="datetime-local" aria-label="Schedule time" class="at"><input type="hidden" name="when_ts"><button name="action" value="schedule">Schedule</button>
+<button name="action" value="dismiss">Dismiss</button></div>
+{% endif %}</form>
+{% else %}<p class="meta">No drafts. Choose "Get latest news" to collect some.</p>{% endfor %}
+
+{% if sent %}<h2>Sent</h2>{% for p in sent %}
+<div class="card"><p class="meta">{% if p.status == 'scheduled' %}Scheduled for <time data-ts="{{ p.scheduled_for }}">{{ p.scheduled_for|when }}</time>{% else %}Posted{% endif %}{% if p.fb_id %} · <a href="https://www.facebook.com/{{ p.fb_id }}" target="_blank" rel="noopener noreferrer">View on Facebook</a>{% endif %}</p>
+<p class="post">{{ p.message }}</p>{% if p.photo %}<img src="/photos/{{ p.photo }}" alt="Attached photo">{% endif %}</div>{% endfor %}{% endif %}
+
+{% if online %}<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button>Log out</button></form>{% endif %}
+<script src="/static/app.js"></script>
+{% endblock %}

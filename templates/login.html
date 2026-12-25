@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block body %}<form class="card" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>Password <input class="wide" type="password" name="password" autocomplete="current-password" required autofocus></label>
+<button class="go">Log in</button></form>{% endblock %}
